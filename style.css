@@ -39,7 +39,7 @@ main{position:fixed;inset:0;display:flex;flex-direction:column}
 .st svg{width:clamp(14px,1.550vw,21px);height:auto;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .bdg{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px;margin-top:4px}
 .bdg svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.lvl.play .bdg{background:#fff;color:var(--ink);border-radius:99px;padding:5px 16px;animation:pulse 1s infinite alternate}
+.lvl.play .bdg,.lvl.run .bdg{background:#fff;color:var(--ink);border-radius:99px;padding:5px 16px;animation:pulse 1s infinite alternate}
 @keyframes pulse{to{transform:scale(1.09)}}
 .lvl.lock .hdw .ch{filter:saturate(.8)}
 .lvl.no .in{animation:no .35s}
@@ -187,3 +187,4 @@ dialog ol{padding:0 22px 0 0;margin:14px 0 20px;display:grid;gap:10px}dialog li:
 @keyframes peek{from{translate:0 110%}}
 @media(max-width:680px) and (orientation:portrait){#start h1{font-size:min(18.500vw,13vh)}}
 @media(max-height:480px) and (orientation:landscape){#start .ft{padding-top:14px;gap:9px}#start .btn{min-height:50px;font-size:19px}#start .band div{max-width:118px}}
+@media(max-width:680px) and (orientation:portrait){.lvl.run .bdg{display:flex;right:auto;left:96px;top:8px;margin:0;padding:3px 11px;font-size:14px}}

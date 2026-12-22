@@ -26,9 +26,17 @@
   const LOCK = '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.500" fill="currentColor"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M4 13l5.500 5.500L20 6.500"/></svg>';
   const VOL = m => `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/>${m ? '<path d="M17 9.500l5 5M22 9.500l-5 5"/>' : '<path d="M16.500 9a4 4 0 0 1 0 6M19 6.300a8 8 0 0 1 0 11.400"/>'}</svg>`;
 
-  let won = 0, scr = 'start', lv = 0, qi = 0, cur = null, left = 0, total = 1, running = false, locked = true, tok = 0, spent = 0, lastTick = 0, chatAt = 0, ch = null;
-  try { won = Math.min(6, Math.max(0, +localStorage.getItem('spfight-won') || 0)); } catch (e) {}
-  const save = () => { try { localStorage.setItem('spfight-won', won); } catch (e) {} };
+  let won = 0, scr = 'start', lv = 0, qi = 0, cur = null, left = 0, total = 1, running = false, locked = true, fresh = false, tok = 0, spent = 0, lastTick = 0, chatAt = 0, ch = null;
+  /* progress lives in localStorage, with a cookie as a second copy. runs[level] = where the player stopped inside a level */
+  let runs = {};
+  const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} try { document.cookie = `${k}=${encodeURIComponent(v)};max-age=31536000;samesite=lax;path=${location.pathname.replace(/[^/]*$/, '')}`; } catch (e) {} };
+  const get = k => { let v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v == null) try { const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); v = m && decodeURIComponent(m[1]); } catch (e) {} return v; };
+  const goodRun = r => r && Number.isInteger(r.qi) && r.qi > 0 && r.qi < 10 && (!r.cur || Array.isArray(r.cur.opts) && r.cur.opts.length === 4 && r.cur.opts.includes(r.cur.a));
+  won = Math.min(6, Math.max(0, parseInt(get('spfight-won'), 10) || 0));
+  try { const r = JSON.parse(get('spfight-runs')) || {}; for (let i = 0; i <= Math.min(5, won); i++) if (goodRun(r[i])) runs[i] = r[i]; } catch (e) {}
+  const save = () => { put('spfight-won', won); put('spfight-runs', JSON.stringify(runs)); };
+  save(); // players from before the cookie existed get their second copy now
+  const keep = r => { if (r) runs[lv] = r; else delete runs[lv]; put('spfight-runs', JSON.stringify(runs)); };
   const sleep = ms => { const k = tok; return new Promise(r => setTimeout(() => k === tok && r(), ms)); }; // a stale flow simply never resumes
   const mood = m => ch.dataset.m = m, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const clock = s => `0:${String(Math.max(0, Math.ceil(s))).padStart(2, '0')}`.replace('0:60', '1:00');
@@ -37,7 +45,8 @@
   function drawMenu() {
     $('#bars').innerHTML = LV.map((l, i) => {
       const st = i < won ? 'won' : i === won ? 'play' : 'lock';
-      return `<button class="lvl ${st}" data-i="${i}" style="--i:${i};--f:${l.f};--t:${l.t}" aria-label="שלב ${i + 1}: ${l.name}, ${l.rank}${st === 'lock' ? ', נעול' : ''}"><span class="in"><span class="hdw">${drawChar(l.id, true)}</span><b>${l.name}</b><em>${l.rank}</em>${stars(i + 1)}<span class="bdg">${st === 'lock' ? LOCK : st === 'won' ? OK + '<span>ניצחת</span>' : 'לשחק'}</span></span></button>`;
+      const run = st !== 'lock' && runs[i];
+      return `<button class="lvl ${st}${run ? ' run' : ''}" data-i="${i}" style="--i:${i};--f:${l.f};--t:${l.t}" aria-label="שלב ${i + 1}: ${l.name}, ${l.rank}${st === 'lock' ? ', נעול' : run ? `, להמשיך משאלה ${run.qi + 1}` : ''}"><span class="in"><span class="hdw">${drawChar(l.id, true)}</span><b>${l.name}</b><em>${l.rank}</em>${stars(i + 1)}<span class="bdg">${st === 'lock' ? LOCK : run ? `שאלה ${run.qi + 1}` : st === 'won' ? OK + '<span>ניצחת</span>' : 'לשחק'}</span></span></button>`;
     }).join('');
     document.querySelectorAll('.lvl .ch').forEach((s, i) => s.querySelectorAll('.ey,.bob').forEach(e => e.style.animationDelay = -i * 1.1 + 's'));
     $('#who').textContent = won < 6 ? `המוזיקה אצל ${LV[won].name}` : 'המוזיקה אצלך';
@@ -78,27 +87,30 @@
 
   /* ---------- flow ---------- */
   function intro(i) {
-    tok++; running = false; locked = true; Snd.hush(); setScene(i); qi = 0; segs(); const l = LV[i]; total = left = l.time; timeUI();
+    tok++; running = false; locked = true; Snd.hush(); setScene(i); const l = LV[i], run = runs[i]; qi = run ? run.qi : 0; segs(); total = left = l.time; timeUI();
     Snd.music(l.id); Snd.muffle(false); Snd.whoosh(); mood('smug');
-    $('#q').innerHTML = `<div class="sub"><b>שלב ${i + 1}</b></div><div class="big">${l.name}<br>${l.rank}</div>${stars(i + 1)}<div class="sub">10 שאלות<br>${l.time} שניות לשאלה<br>טעות אחת והפסדת</div>`;
-    $('#a').innerHTML = '<div class="btns"><button class="btn" id="go">יאללה, מתחילים</button></div>'; $('#go').onclick = () => { Snd.click(); start(true); };
+    $('#q').innerHTML = `<div class="sub"><b>שלב ${i + 1}</b></div><div class="big">${l.name}<br>${l.rank}</div>${stars(i + 1)}<div class="sub">${run ? `עצרת בשאלה ${run.qi + 1}<br>שמרנו לך את המקום` : `10 שאלות<br>${l.time} שניות לשאלה<br>טעות אחת והפסדת`}</div>`;
+    $('#a').innerHTML = `<div class="btns"><button class="btn" id="go">${run ? `להמשיך משאלה ${run.qi + 1}` : 'יאללה, מתחילים'}</button>${run ? '<button class="btn gh" id="anew">מהתחלה</button>' : ''}</div>`; $('#go').onclick = () => { Snd.click(); start(true, run); };
+    if (run) $('#anew').onclick = () => { Snd.click(); keep(null); start(true); };
     const k = tok; setTimeout(() => k === tok && talk(l.hi), 450);
   }
-  async function start(count, from = 0) {
-    tok++; Snd.hush(); state('play'); qi = from; spent = 0; segs(); talk(''); board(null); mood('idle'); Snd.music(LV[lv].id); Snd.muffle(true); total = left = LV[lv].time; timeUI(); $('#a').innerHTML = '';
+  async function start(count, run) {
+    tok++; Snd.hush(); state('play'); qi = run ? run.qi : 0; spent = run ? +run.spent || 0 : 0; segs(); talk(''); board(null); mood('idle'); Snd.music(LV[lv].id); Snd.muffle(true); total = left = LV[lv].time; timeUI(); $('#a').innerHTML = '';
     if (count) for (const n of [3, 2, 1]) { $('#q').innerHTML = `<div class="cnt">${n}</div>`; Snd.count(); await sleep(520); }
-    Snd.count(true); ask();
+    Snd.count(true); ask(run);
   }
-  function ask() {
-    const l = LV[lv]; cur = makeQuestion(lv, qi); segs(); board(null); talk(''); mood('write'); $('.player').classList.remove('hot');
+  const mark = () => { if (qi) keep({ qi, cur, left: Math.ceil(left), spent }); };
+  function ask(run) {
+    const l = LV[lv]; const old = run && run.cur; cur = old || makeQuestion(lv, qi); segs(); board(null); talk(''); mood('write'); $('.player').classList.remove('hot');
     const q = $('#q'), tall = innerWidth < 681 && innerHeight > innerWidth, body = cur.q ? esc(tall ? cur.seq ? cur.q.replace(/^((?:[^,]+, ){3})/, '$1\n') : cur.q.replace(' = ', '\n= ') : cur.q).replace('▢', '<i class="hole"></i>') : '';
     q.innerHTML = (cur.word ? `<div class="wd">${cur.word}</div>` : cur.seq ? '<div class="wd">מה המספר הבא?</div>' : '') + (cur.q ? `<div class="ex">${body}${cur.word || cur.seq || cur.q.includes('=') || tall ? '' : ' = ?'}</div>` : '');
     const ex = q.querySelector('.ex'); if (ex) fit(ex);
     $('#a').innerHTML = `<div class="opts">${cur.opts.map((o, i) => `<button class="op" data-v="${o}"><kbd>${i + 1}</kbd>${o}</button>`).join('')}</div>`;
-    total = left = l.time; lastTick = Math.ceil(left); chatAt = total * (.35 + Math.random() * .2); locked = false; running = true; timeUI();
+    total = l.time; left = old ? Math.min(total, Math.max(5, +run.left || total)) : total; lastTick = Math.ceil(left); chatAt = total - left + left * (.35 + Math.random() * .2); mark(); locked = false; running = true; timeUI();
   }
   async function answer(v, btn) {
     if (locked) return; locked = true; running = false; spent += total - left;
+    if (v !== cur.a) keep(null); else if (qi < 9) keep({ qi: qi + 1, spent }); else { fresh = lv >= won; won = Math.max(won, lv + 1); delete runs[lv]; save(); }
     if (btn) { Snd.pick(); btn.classList.add('sel'); } $('.opts').classList.add('lk'); talk('');
     if (btn) { Snd.drum(); await sleep(520); }
     board(cur.a); Snd.flip(); mood('smug'); await sleep(620);
@@ -124,7 +136,7 @@
     if (scream) { await sleep(500); mood('smug'); } if (l.id === 'alon') mood('smug'); talk(l.gloat);
   }
   async function win() {
-    const l = LV[lv], first = lv >= won, avg = (spent / 10).toFixed(1); won = Math.max(won, lv + 1); save(); segs(); state('win'); Snd.muffle(false);
+    const l = LV[lv], first = fresh, avg = (spent / 10).toFixed(1); segs(); state('win'); Snd.muffle(false);
     if (lv === 5) { $('#a').innerHTML = ''; return finale(); }
     Snd.fanfare(); Snd.sample('cheer', .8, .15); mood('shock'); board(null); const n = LV[lv + 1];
     $('#qn').textContent = '10 מתוך 10';
@@ -165,7 +177,7 @@
     const dt = Math.min(.1, (now - last) / 1000); last = now; requestAnimationFrame(frame);
     if (running) {
       left -= dt; timeUI(); const s = Math.ceil(left), hot = left < Math.max(3, total * .25); $('.player').classList.toggle('hot', hot);
-      if (s !== lastTick) { lastTick = s; if (hot) Snd.tick(s <= 3); }
+      if (s !== lastTick) { lastTick = s; mark(); if (hot) Snd.tick(s <= 3); }
       const done = total - left > chatAt;
       if (!done && (scrib -= dt) < 0) { Snd.scribble(); scrib = .55 + Math.random() * .5; }
       if (done && ch.dataset.m === 'write') { mood('smug'); talk(P1(LV[lv].chat)); }
@@ -192,7 +204,7 @@
   const help = $('#help'); let sure = 0; const rs = $('#reset');
   $('#helpB').onclick = () => { Snd.click(); sure = 0; rs.textContent = 'לאפס את ההתקדמות'; help.showModal(); }; $('#helpX').onclick = () => { Snd.click(); help.close(); };
   help.onclick = e => { if (e.target === help) help.close(); };
-  rs.onclick = () => { if (!sure++) { rs.textContent = 'בטוח? לחיצה נוספת מאפסת'; return; } won = 0; save(); drawMenu(); help.close(); toast('ההתקדמות אופסה'); };
+  rs.onclick = () => { if (!sure++) { rs.textContent = 'בטוח? לחיצה נוספת מאפסת'; return; } won = 0; runs = {}; save(); drawMenu(); help.close(); toast('ההתקדמות אופסה'); };
   addEventListener('keydown', e => {
     if (help.open || e.repeat) return;
     if (scr === 'start' && e.key === 'Enter') { e.preventDefault(); return begin(); }
@@ -207,5 +219,5 @@
   size(); drawMenu(); requestAnimationFrame(frame);
   /* a new version reloads the page: come back to the same question */
   const hot = window.claude && window.claude.hot;
-  if (hot) { hot.snapshot(() => scr === 'stage' && $('#stage').dataset.s === 'play' ? { lv, qi } : {}); const back = d => { if (d && Number.isInteger(d.qi) && d.lv <= won) { intro(d.lv); $('#go').onclick = () => { Snd.click(); start(true, d.qi); }; } }; hot.ready ? hot.ready(back) : back(hot.data); }
+  if (hot) { hot.snapshot(() => scr === 'stage' && $('#stage').dataset.s === 'play' ? { lv, run: runs[lv] } : {}); const back = d => { if (d && LV[d.lv] && d.lv <= won) { if (goodRun(d.run)) runs[d.lv] = d.run; intro(d.lv); } }; hot.ready ? hot.ready(back) : back(hot.data); }
 }
