@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הקרב על הספוטיפיי - משחק חשיבה</title>
+<meta name="claude:search" content="Hebrew mental math battle game. One family shares one music account, and the player takes control of it by beating six cartoon relatives, one level at a time, from easy sums to very hard arithmetic. Each level has ten timed questions with four answers; one mistake ends the round. The level menu is a colourful equalizer on a green poster with animated faces, music and crowd laughter. Trivia, brain training, quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chars.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="menu">
+  <header class="ttl"><h1><span>הקרב על</span> <span>הספוטיפיי</span></h1><p>האם תנצח ותוכל לשלוט בספוטיפיי?</p></header>
+  <div id="bars"></div>
+  <footer class="bar">
+    <button class="pill" id="helpB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.600 3.600 0 1 1 5.200 3.200c-1.200.6-1.700 1.300-1.700 2.600M12 18.600v.2"/></svg>איך משחקים</button>
+    <div class="now"><i class="eq"><b></b><b></b><b></b><b></b></i><span id="who"></span></div>
+    <button class="rnd mute" aria-label="צליל"></button>
+  </footer>
+</main>
+
+<main id="stage" hidden>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="hud">
+    <button class="rnd" id="exit" aria-label="יציאה לתפריט"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="prog"><span id="qn"></span><div id="segs"></div></div>
+    <button class="rnd mute" aria-label="צליל"></button>
+  </div>
+  <div class="sc">
+    <div class="rival"><div class="disc"><i></i></div><div id="say" role="status"></div><div id="char"></div></div>
+    <div class="q" id="q" aria-live="polite"></div>
+    <div class="a" id="a"></div>
+  </div>
+  <footer class="bar player">
+    <div class="tr"><b id="trN"></b><small id="trA"></small></div>
+    <div class="time" dir="ltr"><span id="t0">0:00</span><div id="tb"><i></i></div><span id="t1">0:00</span></div>
+  </footer>
+</main>
+
+<main id="finale" hidden>
+  <div class="ft"><h2>הספוטיפיי שלך. לתמיד.</h2><p>ניצחת את כל המשפחה, כולל אלון. מעכשיו גם באוטו אתה בוחר את השירים.</p><button class="btn" id="fin">חזרה לתפריט</button></div>
+  <div id="band"></div>
+</main>
+
+<div id="wipe" aria-hidden="true"><div></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast" role="status"></div>
+
+<dialog id="help" aria-labelledby="hT">
+  <h2 id="hT">איך משחקים</h2>
+  <p>לכל המשפחה יש חשבון ספוטיפיי אחד. מי שמנצח בחשבון שולט במוזיקה.</p>
+  <ol>
+    <li>משמאל מופיע תרגיל. בוחרים תשובה אחת מתוך ארבע. במחשב אפשר גם עם המקשים 1 עד 4.</li>
+    <li>מימין היריב פותר את אותו תרגיל והופך את הלוח שלו. הוא אף פעם לא טועה.</li>
+    <li>אותה תשובה? מסך ירוק וממשיכים. תשובה אחרת, או שהשיר נגמר? מסך אדום והפסדת.</li>
+    <li>עשר תשובות נכונות ברצף מנצחות את השלב ופותחות את היריב הבא. ככל שיש יותר כוכבים, קשה יותר.</li>
+  </ol>
+  <div class="hb"><button class="btn" id="helpX">הבנתי</button><button class="lnk" id="reset">לאפס את ההתקדמות</button></div>
+</dialog>
+
+<script src="chars.js"></script>
+<script src="questions.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

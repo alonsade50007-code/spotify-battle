@@ -1,0 +1,54 @@
+.ch{display:block;width:100%;overflow:visible}
+.ch text{direction:ltr}
+.ch .mo,.ch .ec,.ch .sw{display:none}
+.ch .hd{transform-origin:200px 290px;transition:transform .25s}
+.ch .pu{transition:transform .2s}
+.ch .br{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.ch .ey{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.ch .bob{animation:breathe 2.6s ease-in-out infinite;transform-origin:200px 460px}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes breathe{50%{transform:translateY(5px)}}
+.ch[data-m=idle] .m-idle,.ch[data-m=write] .m-think,.ch[data-m=think] .m-think,.ch[data-m=smug] .m-smug,.ch[data-m=laugh] .m-laugh,.ch[data-m=shock] .m-shock,.ch[data-m=scream] .m-scream{display:inline}
+.ch[data-m=idle] .pu{animation:look 6s infinite}
+@keyframes look{0%,40%,100%{transform:none}46%,62%{transform:translateX(-6px)}68%,86%{transform:translateX(6px)}}
+.ch[data-m=think] .pu{transform:translate(-5px,-9px)}
+.ch[data-m=think] .hd{transform:rotate(-5deg)}
+.ch[data-m=think] .bl{transform:translateY(-9px) rotate(-8deg)}
+.ch[data-m=think] .bR{transform:translateY(4px) rotate(8deg)}
+.ch[data-m=write] .pu{transform:translate(4px,9px)}
+.ch[data-m=write] .hd{transform:rotate(3deg) translateY(8px)}
+.ch[data-m=write] .br{transform:translateY(6px)}
+.ch[data-m=smug] .bl{transform:translateY(-8px) rotate(-6deg)}
+.ch[data-m=smug] .bR{transform:translateY(5px) rotate(14deg)}
+.ch[data-m=smug] .hd{transform:rotate(4deg)}
+.ch[data-m=laugh] .ey,.ch[data-m=laugh] .lid{display:none}
+.ch[data-m=laugh] .ec{display:inline}
+.ch[data-m=laugh] .br{transform:translateY(-6px)}
+.ch[data-m=laugh] .hd{animation:laugh .26s ease-in-out infinite alternate}
+.ch[data-m=laugh] .bob{animation:shoulders .13s ease-in-out infinite alternate}
+@keyframes laugh{from{transform:rotate(-5deg)}to{transform:rotate(4deg) translateY(-9px)}}
+@keyframes shoulders{to{transform:translateY(-6px)}}
+.ch[data-m=shock] .br{transform:translateY(-15px)}
+.ch[data-m=shock] .pu{transform:scale(.55);transform-box:fill-box;transform-origin:center}
+.ch[data-m=shock] .ey{animation:none;transform:scale(1.16)}
+.ch[data-m=shock] .sw{display:inline;animation:sweat .7s infinite}
+.ch[data-m=shock] .hd{transform:translateY(-6px)}
+@keyframes sweat{from{opacity:0;transform:translateY(-8px)}40%{opacity:1}to{opacity:0;transform:translateY(16px)}}
+.ch[data-m=scream] .bl{transform:translateY(12px) rotate(26deg)}
+.ch[data-m=scream] .bR{transform:translateY(12px) rotate(-26deg)}
+.ch[data-m=scream] .pu{transform:scale(.6);transform-box:fill-box;transform-origin:center}
+.ch[data-m=scream] .ey{animation:none}
+.ch[data-m=scream] .hd{animation:rage .07s linear infinite alternate}
+@keyframes rage{from{transform:scale(1.16) translate(-3px,2px) rotate(-1.5deg)}to{transform:scale(1.2) translate(3px,-3px) rotate(1.5deg)}}
+.ch .wR{display:none}
+.ch[data-m=write] .wR{display:inline}
+.ch[data-m=write] .gR{display:none}
+.ch[data-m=write] .pen{animation:scrib .32s linear infinite}
+@keyframes scrib{0%{transform:none}25%{transform:translate(-14px,5px)}50%{transform:translate(-26px,-2px)}75%{transform:translate(-9px,6px)}}
+.ch .bd{transform-origin:200px 389px}
+.ch .bd.rev{animation:flip .42s ease-in-out}
+.ch .bd.rev .bk{animation:gone .42s step-end forwards}
+@keyframes flip{0%{transform:none}45%{transform:scaleX(0)}75%{transform:scale(1.12)}100%{transform:none}}
+@keyframes gone{0%{opacity:1}45%,100%{opacity:0}}
+.ch .ring{animation:none}
+.ch[data-m=idle] .ring rect,.ch[data-m=laugh] .ring rect{transform-box:fill-box}
