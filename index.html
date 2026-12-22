@@ -12,7 +12,7 @@
 </head>
 <body>
 <main id="start">
-  <div class="ft"><h1><span>הקרב על</span> <span>הספוטיפיי</span></h1><p>האם תנצח ותוכל לשלוט בספוטיפיי?</p><button class="btn" id="startB">כן, בואו נתחיל לשחק</button></div>
+  <div class="ft"><h1><span>הקרב על</span> <span>הספוטיפיי</span></h1><p>האם תנצח ותוכל לשלוט בספוטיפיי?</p><div class="btns"><button class="btn" id="startB">כן, בואו נתחיל לשחק</button><button class="lnk" id="codeB">יש לי קוד</button></div></div>
   <div class="band" id="crew"></div>
 </main>
 
@@ -61,9 +61,20 @@
     <li>מימין היריב פותר את אותו תרגיל והופך את הלוח שלו. הוא אף פעם לא טועה.</li>
     <li>אותה תשובה? מסך ירוק וממשיכים. תשובה אחרת, או שהשיר נגמר? מסך אדום והפסדת.</li>
     <li>עשר תשובות נכונות ברצף מנצחות את השלב ופותחות את היריב הבא. ככל שיש יותר כוכבים, קשה יותר.</li>
-    <li>יצאת באמצע? ההתקדמות נשמרת במכשיר, וממשיכים מאותה שאלה.</li>
+    <li>יצאת באמצע? ממשיכים מאותה שאלה. אם המכשיר לא שמר, מקלידים במסך הפתיחה את הקוד מהניצחון האחרון.</li>
   </ol>
+  <p id="mine" hidden></p>
   <div class="hb"><button class="btn" id="helpX">הבנתי</button><button class="lnk" id="reset">לאפס את ההתקדמות</button></div>
+</dialog>
+
+<dialog id="code" aria-labelledby="cT">
+  <form id="codeF">
+    <h2 id="cT">יש לך קוד?</h2>
+    <label for="codeI">ארבע הספרות שקיבלת אחרי הניצחון האחרון</label>
+    <input id="codeI" inputmode="numeric" autocomplete="off" maxlength="4" dir="ltr">
+    <p id="codeE" role="alert"></p>
+    <div class="hb"><button class="btn">להמשיך לשחק</button><button class="lnk" type="button" id="codeX">ביטול</button></div>
+  </form>
 </dialog>
 
 <script src="chars.js"></script>

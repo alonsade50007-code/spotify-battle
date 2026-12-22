@@ -33,6 +33,8 @@
   const get = k => { let v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v == null) try { const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); v = m && decodeURIComponent(m[1]); } catch (e) {} return v; };
   const goodRun = r => r && Number.isInteger(r.qi) && r.qi > 0 && r.qi < 10 && (!r.cur || Array.isArray(r.cur.opts) && r.cur.opts.length === 4 && r.cur.opts.includes(r.cur.a));
   won = Math.min(6, Math.max(0, parseInt(get('spfight-won'), 10) || 0));
+  /* some in-app browsers forget everything on exit; CODES[n] brings a player back to n beaten levels */
+  const CODES = ['', '7314', '2865', '5092', '6437', '1958', '8206'], codeLine = n => `הקוד שלך להמשך: <b class="code">${CODES[n]}</b>`;
   try { const r = JSON.parse(get('spfight-runs')) || {}; for (let i = 0; i <= Math.min(5, won); i++) if (goodRun(r[i])) runs[i] = r[i]; } catch (e) {}
   const save = () => { put('spfight-won', won); put('spfight-runs', JSON.stringify(runs)); };
   save(); // players from before the cookie existed get their second copy now
@@ -140,7 +142,7 @@
     if (lv === 5) { $('#a').innerHTML = ''; return finale(); }
     Snd.fanfare(); Snd.sample('cheer', .8, .15); mood('shock'); board(null); const n = LV[lv + 1];
     $('#qn').textContent = '10 מתוך 10';
-    $('#q').innerHTML = `<div class="big">ניצחת את ${l.name}!</div><div class="sub">השליטה במוזיקה עברה אליך. ${l.win}</div><div class="sub"><b>${avg} שניות לתשובה בממוצע</b></div>`;
+    $('#q').innerHTML = `<div class="big">ניצחת את ${l.name}!</div><div class="sub">השליטה במוזיקה עברה אליך. ${l.win}</div><div class="sub avg"><b>${avg} שניות לתשובה בממוצע</b></div><div class="sub">${codeLine(won)}</div>`;
     $('#a').innerHTML = `<div class="btns"><button class="btn" id="nx">הבא בתור: ${n.name}</button><button class="btn gh" id="qt">לתפריט</button></div>`;
     $('#nx').onclick = () => { Snd.click(); intro(lv + 1); }; $('#qt').onclick = () => { Snd.click(); menu(); };
     rain(1500); await sleep(500); talk(l.beat); await sleep(700); if (first) Snd.unlock(); 
@@ -202,11 +204,11 @@
   const mutes = document.querySelectorAll('.mute'), vol = () => mutes.forEach(b => { b.innerHTML = VOL(Snd.muted); b.setAttribute('aria-pressed', Snd.muted); });
   mutes.forEach(b => b.onclick = () => { Snd.mute(); vol(); }); vol();
   const help = $('#help'); let sure = 0; const rs = $('#reset');
-  $('#helpB').onclick = () => { Snd.click(); sure = 0; rs.textContent = 'לאפס את ההתקדמות'; help.showModal(); }; $('#helpX').onclick = () => { Snd.click(); help.close(); };
+  $('#helpB').onclick = () => { Snd.click(); sure = 0; rs.textContent = 'לאפס את ההתקדמות'; $('#mine').hidden = !won; if (won) $('#mine').innerHTML = codeLine(won); help.showModal(); }; $('#helpX').onclick = () => { Snd.click(); help.close(); };
   help.onclick = e => { if (e.target === help) help.close(); };
   rs.onclick = () => { if (!sure++) { rs.textContent = 'בטוח? לחיצה נוספת מאפסת'; return; } won = 0; runs = {}; save(); drawMenu(); help.close(); toast('ההתקדמות אופסה'); };
   addEventListener('keydown', e => {
-    if (help.open || e.repeat) return;
+    if (document.querySelector('dialog[open]') || e.repeat || e.target.id === 'codeB') return;
     if (scr === 'start' && e.key === 'Enter') { e.preventDefault(); return begin(); }
     if (scr === 'stage') { if (/^[1-4]$/.test(e.key)) { const b = document.querySelectorAll('.op')[e.key - 1]; if (b) answer(+b.dataset.v, b); } if (e.key === 'Escape') menu(); if (e.key === 'Enter' && document.activeElement === document.body) { const b = $('#a .btn'); if (b) b.click(); } }
   });
@@ -216,6 +218,13 @@
 
   $('#crew').innerHTML = LV.map((l, i) => `<div style="--i:${i}">${drawChar(l.id, true)}</div>`).join(''); document.querySelectorAll('#crew .ch').forEach((c, i) => { c.dataset.m = i % 2 ? 'smug' : 'laugh'; });
   const begin = () => { Snd.init(); Snd.click(); Snd.whoosh(); menu(); }; $('#startB').onclick = begin;
+  const code = $('#code'), codeI = $('#codeI'); code.onclick = e => { if (e.target === code) code.close(); }; $('#codeX').onclick = () => code.close();
+  $('#codeB').onclick = () => { Snd.click(); codeI.value = ''; $('#codeE').textContent = ''; code.showModal(); codeI.focus(); };
+  $('#codeF').onsubmit = e => {
+    e.preventDefault(); const n = CODES.indexOf(codeI.value.replace(/\D/g, ''));
+    if (n < 1) { Snd.lock(); $('#codeE').textContent = 'הקוד לא מוכר. בדוק שוב את ארבע הספרות.'; codeI.select(); return; }
+    won = Math.max(won, n); save(); code.close(); begin(); Snd.unlock(); toast(won < 6 ? `ממשיכים. הבא בתור: ${LV[won].name}` : 'כל השלבים פתוחים');
+  };
   size(); drawMenu(); requestAnimationFrame(frame);
   /* a new version reloads the page: come back to the same question */
   const hot = window.claude && window.claude.hot;
