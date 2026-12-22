@@ -26,7 +26,7 @@
   const LOCK = '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.500" fill="currentColor"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M4 13l5.500 5.500L20 6.500"/></svg>';
   const VOL = m => `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/>${m ? '<path d="M17 9.500l5 5M22 9.500l-5 5"/>' : '<path d="M16.500 9a4 4 0 0 1 0 6M19 6.300a8 8 0 0 1 0 11.400"/>'}</svg>`;
 
-  let won = 0, scr = 'menu', lv = 0, qi = 0, cur = null, left = 0, total = 1, running = false, locked = true, tok = 0, spent = 0, lastTick = 0, chatAt = 0, ch = null;
+  let won = 0, scr = 'start', lv = 0, qi = 0, cur = null, left = 0, total = 1, running = false, locked = true, tok = 0, spent = 0, lastTick = 0, chatAt = 0, ch = null;
   try { won = Math.min(6, Math.max(0, +localStorage.getItem('spfight-won') || 0)); } catch (e) {}
   const save = () => { try { localStorage.setItem('spfight-won', won); } catch (e) {} };
   const sleep = ms => { const k = tok; return new Promise(r => setTimeout(() => k === tok && r(), ms)); }; // a stale flow simply never resumes
@@ -42,7 +42,7 @@
     document.querySelectorAll('.lvl .ch').forEach((s, i) => s.querySelectorAll('.ey,.bob').forEach(e => e.style.animationDelay = -i * 1.1 + 's'));
     $('#who').textContent = won < 6 ? `המוזיקה אצל ${LV[won].name}` : 'המוזיקה אצלך';
   }
-  function show(id) { ['menu', 'stage', 'finale'].forEach(s => $('#' + s).hidden = s !== id); scr = id; }
+  function show(id) { ['start', 'menu', 'stage', 'finale'].forEach(s => $('#' + s).hidden = s !== id); scr = id; }
   function menu() { tok++; running = false; Snd.hush(); Snd.muffle(false); Snd.music('menu'); drawMenu(); show('menu'); P.length = 0; }
   function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1900); }
 
@@ -173,7 +173,7 @@
     }
     const b = Snd.bands(scr === 'stage' ? 26 : 6);
     if (scr === 'menu') { if (!calm) document.querySelectorAll('.lvl').forEach((e, i) => e.style.setProperty('--p', b[i].toFixed(3))); document.querySelectorAll('.eq b').forEach((e, i) => e.style.setProperty('--v', (.2 + b[i] * .8).toFixed(2))); }
-    if (scr === 'finale') document.querySelectorAll('#band div').forEach((e, i) => e.style.setProperty('--p', b[(i * 2) % 5].toFixed(3)));
+    if (scr === 'finale' || scr === 'start') document.querySelectorAll('.band div').forEach((e, i) => e.style.setProperty('--p', b[(i * 2) % 5].toFixed(3)));
     if (scr === 'stage') {
       bc.clearRect(0, 0, W, H); const w = W / 26; bc.fillStyle = getComputedStyle($('#stage')).getPropertyValue('--disc'); bc.globalAlpha = LV[lv].id === 'alon' && $('#stage').dataset.s !== 'lose' ? .13 : .3;
       if ($('#stage').dataset.s !== 'lose') for (let i = 0; i < 26; i++) { const h = H * (.16 + b[i] * .5); bc.fillRect(i * w + 3, H * .92 - h, w - 6, h); } bc.globalAlpha = 1;
@@ -195,12 +195,15 @@
   rs.onclick = () => { if (!sure++) { rs.textContent = 'בטוח? לחיצה נוספת מאפסת'; return; } won = 0; save(); drawMenu(); help.close(); toast('ההתקדמות אופסה'); };
   addEventListener('keydown', e => {
     if (help.open || e.repeat) return;
+    if (scr === 'start' && e.key === 'Enter') { e.preventDefault(); return begin(); }
     if (scr === 'stage') { if (/^[1-4]$/.test(e.key)) { const b = document.querySelectorAll('.op')[e.key - 1]; if (b) answer(+b.dataset.v, b); } if (e.key === 'Escape') menu(); if (e.key === 'Enter' && document.activeElement === document.body) { const b = $('#a .btn'); if (b) b.click(); } }
   });
-  const wake = () => { Snd.init(); if (scr === 'menu') Snd.music('menu'); };
+  const wake = () => { Snd.init(); if (scr === 'menu' || scr === 'start') Snd.music('menu'); };
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
   document.addEventListener('visibilitychange', () => { Snd.sleep(document.hidden); if (document.hidden) try { speechSynthesis.cancel(); } catch (e) {} });
 
+  $('#crew').innerHTML = LV.map((l, i) => `<div style="--i:${i}">${drawChar(l.id, true)}</div>`).join(''); document.querySelectorAll('#crew .ch').forEach((c, i) => { c.dataset.m = i % 2 ? 'smug' : 'laugh'; });
+  const begin = () => { Snd.init(); Snd.click(); Snd.whoosh(); menu(); }; $('#startB').onclick = begin;
   size(); drawMenu(); requestAnimationFrame(frame);
   /* a new version reloads the page: come back to the same question */
   const hot = window.claude && window.claude.hot;

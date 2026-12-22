@@ -11,8 +11,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="menu">
-  <header class="ttl"><h1><span>הקרב על</span> <span>הספוטיפיי</span></h1><p>האם תנצח ותוכל לשלוט בספוטיפיי?</p></header>
+<main id="start">
+  <div class="ft"><h1><span>הקרב על</span> <span>הספוטיפיי</span></h1><p>האם תנצח ותוכל לשלוט בספוטיפיי?</p><button class="btn" id="startB">כן, בואו נתחיל לשחק</button></div>
+  <div class="band" id="crew"></div>
+</main>
+
+<main id="menu" hidden>
+  <header class="ttl"><h2 class="logo"><span>הקרב על</span> <span>הספוטיפיי</span></h2><p>האם תנצח ותוכל לשלוט בספוטיפיי?</p></header>
   <div id="bars"></div>
   <footer class="bar">
     <button class="pill" id="helpB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.600 3.600 0 1 1 5.200 3.200c-1.200.6-1.700 1.300-1.700 2.600M12 18.600v.2"/></svg>איך משחקים</button>
@@ -41,7 +46,7 @@
 
 <main id="finale" hidden>
   <div class="ft"><h2>הספוטיפיי שלך. לתמיד.</h2><p>ניצחת את כל המשפחה, כולל אלון. מעכשיו גם באוטו אתה בוחר את השירים.</p><button class="btn" id="fin">חזרה לתפריט</button></div>
-  <div id="band"></div>
+  <div class="band" id="band"></div>
 </main>
 
 <div id="wipe" aria-hidden="true"><div></div></div>
